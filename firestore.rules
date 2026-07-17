@@ -17,6 +17,25 @@ service cloud.firestore {
       }
     }
     
+    // Community products — shared ingredient database
+    match /community_products/{productHash} {
+      // Anyone can read community products (even without auth for search)
+      allow read: if true;
+      // Only authenticated users can create/update
+      allow create: if request.auth != null;
+      allow update: if request.auth != null
+        && request.resource.data.keys().hasAny(['contributorCount', 'lastUpdated', 'ingredients']);
+      // No delete — community data persists
+      allow delete: if false;
+
+      // Variants subcollection (alternative ingredient lists)
+      match /variants/{variantId} {
+        allow read: if true;
+        allow create: if request.auth != null;
+        allow update, delete: if false;
+      }
+    }
+    
     // Deny all other access
     match /{document=**} {
       allow read, write: if false;

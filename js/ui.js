@@ -288,27 +288,72 @@ const UI = {
           <button class="btn btn-ghost btn-icon" data-action="go-dashboard" aria-label="뒤로">←</button>
           <div>
             <h1 class="animate-slide-up">${isEdit ? '제품 수정' : '제품 등록'}</h1>
-            <p class="mt-sm text-sm">${isEdit ? '제품 정보를 수정하세요' : '스킨케어 제품의 성분을 분석해 보세요'}</p>
+            <p class="mt-sm text-sm">${isEdit ? '제품 정보를 수정하세요' : '제품명을 검색하거나 직접 입력하세요'}</p>
           </div>
         </div>
 
+        ${!isEdit ? `
+        <!-- ── Product Search Section ─────────────── -->
+        <div class="card card-glass animate-slide-up delay-1 mb-lg" id="search-section">
+          <div class="card-body">
+            <div class="flex items-center gap-sm mb-md">
+              <span style="font-size:1.3rem;">🔍</span>
+              <h3 style="margin:0;">제품 검색</h3>
+              <span class="badge" style="font-size:0.65rem;">식약처 API + 커뮤니티</span>
+            </div>
+            <div class="input-group">
+              <div style="position:relative;">
+                <input type="text" class="input" id="product-search-input"
+                       placeholder="제품명을 입력하세요 (예: 드롭비 모공 촘촘 앰플)"
+                       autocomplete="off" style="padding-right:2.5rem;">
+                <div id="search-spinner" style="position:absolute; right:0.75rem; top:50%; transform:translateY(-50%); display:none;">
+                  <div class="skeleton" style="width:1.2rem; height:1.2rem; border-radius:50%;"></div>
+                </div>
+              </div>
+              <span class="input-hint">2글자 이상 입력하면 자동 검색됩니다</span>
+            </div>
+
+            <!-- Search Results -->
+            <div id="search-results" style="display:none;" class="mt-md">
+              <div id="search-results-list" class="flex-col gap-sm"></div>
+            </div>
+
+            <!-- No Results Message -->
+            <div id="search-no-results" style="display:none;" class="mt-md">
+              <div class="card" style="background:var(--color-bg-card); text-align:center; padding:1.5rem;">
+                <p style="font-size:1.5rem; margin-bottom:0.5rem;">🔎</p>
+                <p class="text-sm" style="color:var(--color-text-secondary);">검색 결과가 없습니다</p>
+                <p class="text-sm" style="color:var(--color-text-tertiary);">아래에서 직접 입력해 주세요</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-center mb-md" style="opacity:0.4;">
+          <div style="flex:1; height:1px; background:var(--color-border);"></div>
+          <span class="text-sm" style="padding:0 1rem; color:var(--color-text-tertiary);">또는 직접 입력</span>
+          <div style="flex:1; height:1px; background:var(--color-border);"></div>
+        </div>
+        ` : ''}
+
+        <!-- ── Manual Input Form ─────────────────── -->
         <form id="product-form" class="flex-col gap-lg">
           <!-- Product Name -->
-          <div class="input-group animate-slide-up delay-1">
+          <div class="input-group animate-slide-up ${isEdit ? 'delay-1' : 'delay-2'}">
             <label class="input-label" for="product-name">제품명 *</label>
             <input type="text" class="input" id="product-name" placeholder="예: 순수 히알루론산 토너"
                    value="${this.escapeHtml(product.name || '')}" required>
           </div>
 
           <!-- Brand -->
-          <div class="input-group animate-slide-up delay-2">
+          <div class="input-group animate-slide-up ${isEdit ? 'delay-2' : 'delay-3'}">
             <label class="input-label" for="product-brand">브랜드</label>
             <input type="text" class="input" id="product-brand" placeholder="예: 코스알엑스"
                    value="${this.escapeHtml(product.brand || '')}">
           </div>
 
           <!-- Category -->
-          <div class="input-group animate-slide-up delay-3">
+          <div class="input-group animate-slide-up ${isEdit ? 'delay-3' : 'delay-4'}">
             <label class="input-label" for="product-category">카테고리</label>
             <select class="select" id="product-category">
               ${Object.entries(this.CATEGORIES).map(([value, label]) =>
@@ -318,8 +363,13 @@ const UI = {
           </div>
 
           <!-- Ingredients -->
-          <div class="input-group animate-slide-up delay-4">
-            <label class="input-label" for="product-ingredients">전성분 (INCI) *</label>
+          <div class="input-group animate-slide-up ${isEdit ? 'delay-4' : 'delay-5'}">
+            <div class="flex-between items-center">
+              <label class="input-label" for="product-ingredients">전성분 (INCI) *</label>
+              <span id="community-badge" style="display:none;" class="badge badge-safe" style="font-size:0.65rem;">
+                ✅ 커뮤니티 검증
+              </span>
+            </div>
             <textarea class="textarea" id="product-ingredients" rows="6"
                       placeholder="전성분을 붙여넣기 하세요. 쉼표, 줄바꿈 등으로 구분됩니다.&#10;&#10;예: Water, Glycerin, Niacinamide, Butylene Glycol...">${this.escapeHtml(product.ingredientsRaw || (product.ingredients ? product.ingredients.join(', ') : ''))}</textarea>
             <div class="flex-between">
@@ -331,9 +381,9 @@ const UI = {
           ${isEdit ? `<input type="hidden" id="product-id" value="${this.escapeHtml(product.id)}">` : ''}
 
           <!-- Submit -->
-          <div class="flex gap-md animate-slide-up delay-5">
+          <div class="flex gap-md animate-slide-up ${isEdit ? 'delay-5' : 'delay-6'}">
             <button type="submit" class="btn btn-primary btn-lg flex-1" data-action="submit-product">
-              ${isEdit ? '💾 수정 완료' : '🔍 분석하기'}
+              ${isEdit ? '💾 수정 완료' : '🔬 분석하기'}
             </button>
             ${isEdit ? `<button type="button" class="btn btn-danger btn-lg" data-action="delete-product" data-product-id="${this.escapeHtml(product.id)}">🗑️ 삭제</button>` : ''}
           </div>
@@ -361,6 +411,88 @@ const UI = {
         this._submitProduct(isEdit);
       });
     }
+
+    // ── Product Search (only for new products) ──
+    if (!isEdit && typeof ProductSearch !== 'undefined') {
+      this._setupProductSearch();
+    }
+  },
+
+  /**
+   * Setup product search autocomplete
+   */
+  _setupProductSearch() {
+    const searchInput = document.getElementById('product-search-input');
+    const spinner = document.getElementById('search-spinner');
+    const resultsContainer = document.getElementById('search-results');
+    const resultsList = document.getElementById('search-results-list');
+    const noResults = document.getElementById('search-no-results');
+
+    if (!searchInput) return;
+
+    searchInput.addEventListener('input', () => {
+      const query = searchInput.value.trim();
+      
+      if (query.length < 2) {
+        resultsContainer.style.display = 'none';
+        noResults.style.display = 'none';
+        spinner.style.display = 'none';
+        return;
+      }
+
+      spinner.style.display = 'block';
+      
+      ProductSearch.debouncedSearch(query, (results) => {
+        spinner.style.display = 'none';
+        const allResults = [...(results.community || []), ...(results.api || [])];
+
+        if (allResults.length === 0) {
+          resultsContainer.style.display = 'none';
+          noResults.style.display = 'block';
+          return;
+        }
+
+        noResults.style.display = 'none';
+        resultsContainer.style.display = 'block';
+
+        resultsList.innerHTML = allResults.map((item, idx) => {
+          const isCommunity = item.source === 'community';
+          const hasIngredients = isCommunity && item.ingredients;
+          const verifiedBadge = item.verified
+            ? `<span class="badge badge-safe" style="font-size:0.6rem;">✅ ${item.contributorCount}명 검증</span>`
+            : (isCommunity ? `<span class="badge" style="font-size:0.6rem;">👤 커뮤니티</span>` : '');
+          const apiTag = !isCommunity
+            ? `<span class="badge badge-info" style="font-size:0.6rem;">🏛️ 식약처</span>`
+            : '';
+
+          return `
+            <div class="card product-card" style="cursor:pointer; padding:0.75rem 1rem; transition: all 0.2s;"
+                 data-action="select-search-result"
+                 data-result-idx="${idx}"
+                 data-result-name="${this.escapeHtml(item.name || '')}"
+                 data-result-brand="${this.escapeHtml(item.brand || item.company || '')}"
+                 data-result-category="${this.escapeHtml(item.category || 'other')}"
+                 data-result-ingredients="${hasIngredients ? this.escapeHtml(item.ingredients) : ''}"
+                 data-result-verified="${item.verified || false}"
+                 onmouseover="this.style.background='var(--color-bg-card-hover)'"
+                 onmouseout="this.style.background=''">
+              <div class="flex items-center gap-sm">
+                <span style="font-size:1.2rem;">🧴</span>
+                <div style="flex:1; min-width:0;">
+                  <div class="truncate" style="font-weight:600; font-size:0.9rem;">${this.escapeHtml(item.name || '')}</div>
+                  <div class="flex items-center gap-sm mt-xs">
+                    <span class="text-sm" style="color:var(--color-text-secondary);">${this.escapeHtml(item.brand || item.company || '')}</span>
+                    ${apiTag}${verifiedBadge}
+                    ${hasIngredients ? '<span style="color:var(--color-safe); font-size:0.7rem;">● 전성분 있음</span>' : '<span style="color:var(--color-text-tertiary); font-size:0.7rem;">○ 전성분 없음</span>'}
+                  </div>
+                </div>
+                <span style="color:var(--color-text-tertiary); font-size:0.8rem;">선택 →</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      });
+    });
   },
 
   // ═══ VIEW: ANALYSIS RESULTS ══════════════════════════════════
@@ -1273,6 +1405,10 @@ const UI = {
       case 'import-data':
         document.getElementById('import-file-input')?.click();
         break;
+
+      case 'select-search-result':
+        this._selectSearchResult(actionEl);
+        break;
     }
   },
 
@@ -1364,8 +1500,74 @@ const UI = {
     }
 
     const saved = Storage.saveProduct(product);
+
+    // Save to community DB (async, fire and forget)
+    if (!isEdit && typeof ProductSearch !== 'undefined' && ProductSearch.saveToCommunity) {
+      ProductSearch.saveToCommunity({
+        name,
+        brand,
+        category,
+        ingredientsRaw
+      }).catch(() => {}); // Silently fail
+    }
+
     this.showToast(isEdit ? '제품이 수정되었습니다!' : '제품이 등록되었습니다!', 'success');
     this.navigate('analysis', { productId: saved.id });
+  },
+
+  /**
+   * Handle search result selection — populate form fields
+   */
+  _selectSearchResult(el) {
+    const name = el.dataset.resultName || '';
+    const brand = el.dataset.resultBrand || '';
+    const category = el.dataset.resultCategory || 'other';
+    const ingredients = el.dataset.resultIngredients || '';
+    const verified = el.dataset.resultVerified === 'true';
+
+    // Populate form fields
+    const nameEl = document.getElementById('product-name');
+    const brandEl = document.getElementById('product-brand');
+    const categoryEl = document.getElementById('product-category');
+    const ingredientsEl = document.getElementById('product-ingredients');
+    const communityBadge = document.getElementById('community-badge');
+
+    if (nameEl) nameEl.value = name;
+    if (brandEl) brandEl.value = brand;
+    if (categoryEl) {
+      // Try to match category
+      const options = Array.from(categoryEl.options);
+      const match = options.find(o => o.value === category);
+      if (match) categoryEl.value = category;
+    }
+    if (ingredients && ingredientsEl) {
+      ingredientsEl.value = ingredients;
+      // Update ingredient count
+      const countEl = document.getElementById('ingredient-count');
+      if (countEl) {
+        const parsed = Analyzer.parseIngredients(ingredients);
+        countEl.textContent = `성분 ${parsed.length}개 감지됨`;
+      }
+      // Show community badge if verified
+      if (communityBadge && verified) {
+        communityBadge.style.display = 'inline-flex';
+      }
+    }
+
+    // Scroll to form smoothly
+    const form = document.getElementById('product-form');
+    if (form) {
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Flash effect on populated fields
+    [nameEl, brandEl, ingredientsEl].filter(Boolean).forEach(el => {
+      el.style.transition = 'box-shadow 0.3s';
+      el.style.boxShadow = '0 0 0 2px var(--color-primary)';
+      setTimeout(() => { el.style.boxShadow = ''; }, 1500);
+    });
+
+    this.showToast(ingredients ? '✅ 제품 정보와 전성분이 자동 입력되었습니다!' : '📝 제품 정보가 입력되었습니다. 전성분을 입력해 주세요.', 'info');
   },
 
   // ═══ INGREDIENT FILTER ══════════════════════════════════════
